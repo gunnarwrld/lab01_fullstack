@@ -69,7 +69,7 @@ There are no automated tests and no CI workflow. `npm test` in `backend/` is the
 - One shared user. No login, no per-user isolation.
 - `api.js` is hardcoded to `http://localhost:8000/api`.
 - Checking accounts are not a schema type. The model allows `savings`, `investment` and `cash` only.
-- Unknown currencies convert at rate 1, which inflates the USD total.
+- Unknown currencies convert at rate 1, which gives a wrong USD total.
 
 ## License
 
