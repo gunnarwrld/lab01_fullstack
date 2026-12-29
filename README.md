@@ -1,6 +1,6 @@
 # Global Net Worth Tracker
 
-A DA219B fullstack lab app that stores savings, investment and cash accounts in MongoDB and shows a USD net-worth total in a React dashboard. It is finished coursework, not a bank connection and not a multi-user product. The previous README notes it shares no code with the later [FinanceTracker](https://github.com/gunnarwrld/personal-finance-web-app) app.
+A DA219B fullstack lab app that stores savings, investment and cash accounts in MongoDB and shows a USD net-worth total in a React dashboard. It is finished coursework, not a bank connection and not a multi-user product. It shares no code with the later [FinanceTracker](https://github.com/gunnarwrld/personal-finance-web-app) app.
 
 ## Highlights
 
@@ -68,7 +68,7 @@ There are no automated tests and no CI workflow. `npm test` in `backend/` is the
 - Demo rates only. No live FX feed.
 - One shared user. No login, no per-user isolation.
 - `api.js` is hardcoded to `http://localhost:8000/api`.
-- Checking accounts are not a schema type. The old README listed checking; the model does not.
+- Checking accounts are not a schema type. The model allows `savings`, `investment` and `cash` only.
 - Unknown currencies convert at rate 1, which inflates the USD total.
 
 ## License
