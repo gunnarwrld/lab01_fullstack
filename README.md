@@ -1,72 +1,76 @@
-# Global Net Worth Tracker - DA219B Fullstack Lab
+# Global Net Worth Tracker
 
-A multi-currency finance tracker built for international students to aggregate checking, savings, and investment accounts from different countries into a single USD net worth dashboard.
+A DA219B fullstack lab app that stores savings, investment and cash accounts in MongoDB and shows a USD net-worth total in a React dashboard. It is finished coursework, not a bank connection and not a multi-user product. The previous README notes it shares no code with the later [FinanceTracker](https://github.com/gunnarwrld/personal-finance-web-app) app.
 
-> **Status:** finished coursework for the DA219B fullstack lab. Not maintained. It is a separate project from my later [FinanceTracker](https://github.com/gunnarwrld/personal-finance-web-app) app and shares no code with it.
+## Highlights
 
-## Tech Stack
-- **Frontend**: React, Vite
-- **Backend**: Express.js, Node.js
-- **Database**: MongoDB (Atlas), Mongoose
-- **Styling**: Vanilla CSS
+- **Account CRUD.** `GET`/`POST /api/accounts`, `PUT`/`DELETE /api/accounts/:id`. Types allowed by the schema: `savings`, `investment`, `cash`.
+- **USD totals with hardcoded rates.** `GET /api/stats/networth` converts with `USD: 1`, `SEK: 0.0978`, `EUR: 1.082`. Any other currency is treated as rate `1`.
+- **Dashboard refresh every 30 seconds.** `NetWorthSummary` and `AccountList` poll and clear the interval on unmount. The list can search by country or type and sort by column.
+- **Snapshot history per account.** Each row can load `GET /api/snapshots?accountId=`. `backend/seed.js` writes six monthly snapshots per seeded account.
+- **No auth.** Create assigns the first user in the database. Seed must run before the first create, or the API returns 500.
 
-## Project Architecture
-This project follows a strict **Router -> Controller -> Model** pattern.
-1. `backend/models/`: Defines the Mongoose schemas (User, Account, Snapshot) with robust input validation.
-2. `backend/controllers/`: Contains the core business logic and custom aggregation pipelines.
-3. `backend/routes/`: Maps Express endpoints to the controller functions.
+## Architecture
 
-## Features Implemented
-- **Custom React Dashboard**: Renders a dynamic `NetWorthSummary` component fetching aggregated metrics.
-- **RESTful API Integration**: Complete CRUD functionality (`GET`, `POST`, `PUT`, `DELETE`) with the backend via a centralized `frontend/src/api.js`.
-- **Advanced State Management**: Implemented controlled forms (`AccountForm`) with edit/populate states.
-- **Auto-Refresh (Polling)**: Uses `setInterval` in `useEffect` to fetch live data every 30 seconds, including the required `clearInterval` cleanup function to prevent memory leaks.
-- **Interactive UI Filter/Sort**: The `AccountList` allows users to dynamically search by country/type and click table headers to sort columns.
-- **Robust Error Handling**: Explicit Loading and Error states are conditionally rendered across all fetching components.
-
-## API Endpoints
-
-### POST /api/accounts
-Creates a new financial account.
-**Body:** `{ name, type, country, currency, balance, institution }`
-**Response:** `{ _id, userId, name, type, country, currency, balance, institution, createdAt }`
-
-### GET /api/stats/networth
-Returns total net worth in USD with breakdowns.
-**Response:** `{ totalUSD: 28420, byCountry: { Sweden: 15640, Ecuador: 9900 }, byType: { savings: 11100, investment: 14800 } }`
-
-## How to Run Locally
-
-### 1. Installation
-You need Node.js 18 or newer and a MongoDB database (Atlas or local).
-
-The root `package.json` only installs `concurrently`, so install each part separately:
-```bash
-npm install                    # root: concurrently
-npm install --prefix backend   # Express, Mongoose
-npm install --prefix frontend  # React, Vite
+```text
+React (Vite)
+    |  fetch http://localhost:8000/api
+Express (backend/server.js)
+    |  routes -> controllers -> Mongoose models
+MongoDB
 ```
 
-### 2. Environment Variables
-Create a `.env` file inside the `/backend` folder with the following:
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/accounts` | List accounts. Optional `?country=` and `?type=` |
+| `POST` | `/api/accounts` | Create. Body: `name`, `type`, `country`, `currency`, `balance`, `institution` |
+| `PUT` | `/api/accounts/:id` | Update |
+| `DELETE` | `/api/accounts/:id` | Delete |
+| `GET` | `/api/stats/networth` | `{ totalUSD, byCountry, byType }` |
+| `GET` | `/api/snapshots?accountId=` | Snapshots for one account, newest first |
+| `POST` | `/api/snapshots` | Create a snapshot |
+
+The frontend never calls `POST /api/snapshots`. History rows appear after seeding.
+
+## Quick start
+
+You need Node.js, npm, and MongoDB (local or Atlas). The root `package.json` only installs `concurrently`.
+
+```bash
+npm install
+npm install --prefix backend
+npm install --prefix frontend
+```
+
+Create `backend/.env` (gitignored). The frontend always calls port 8000, so set `PORT=8000`. If `PORT` is missing, `server.js` listens on 5000.
+
 ```
 PORT=8000
-MONGODB_URI=mongodb+srv://<your_user>:<your_password>@<your_cluster>.mongodb.net/FinanceTracker
+MONGODB_URI=mongodb://127.0.0.1:27017/financetracker
 ```
 
-### 3. Database Seeding
-To populate realistic mock data for your dashboard, run the seeder script from the root:
+Seed from the repo root. The seed script deletes existing users, accounts and snapshots first. If `MONGODB_URI` is missing or still contains `<`, it uses `mongodb://127.0.0.1:27017/financetracker`.
+
 ```bash
 node backend/seed.js
-```
-
-### 4. Run the Servers
-```bash
 npm run dev
 ```
-- Frontend starts at: `http://localhost:5173`
-- Backend API starts at: `http://localhost:8000/api`
 
-## Tests
+Vite prints the frontend URL. The API is `http://localhost:8000/api` when `PORT=8000`.
 
-There are no automated tests yet. `npm test` in `backend/` is the default npm placeholder and exits with an error.
+## Tests and CI
+
+There are no automated tests and no CI workflow. `npm test` in `backend/` is the npm placeholder and exits with an error.
+
+## Limits
+
+- Finished DA219B coursework, not maintained.
+- Demo rates only. No live FX feed.
+- One shared user. No login, no per-user isolation.
+- `api.js` is hardcoded to `http://localhost:8000/api`.
+- Checking accounts are not a schema type. The old README listed checking; the model does not.
+- Unknown currencies convert at rate 1, which inflates the USD total.
+
+## License
+
+No licence file yet.
